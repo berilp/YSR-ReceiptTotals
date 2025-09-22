@@ -1,0 +1,59 @@
+//notes 
+  Script Name : rs_PSC_ReceiptTotals.txt
+  Client Name : Public Storage
+  Created On  : 2025-09-16
+  Created By  : Beril Pehlivan
+  Description : YSR - Receipt Totals 
+  -	Related case: 17079967 - Rental Wizard: When paying future prepay periods and using a discount that starts in a future period, tax breakout shows incorrectly
+-	Related TR: 805118
+
+  Modified On : 
+
+
+//end notes 
+
+
+//select display
+
+
+SET NOCOUNT ON;
+
+DECLARE @Months INT;
+DECLARE @Pct    DECIMAL(18,6);
+
+
+SET @Months = TRY_CAST('#@Months#' AS INT);             
+SET @Pct    = TRY_CAST('#@Pct#'    AS DECIMAL(18,6));    
+
+
+
+SELECT
+  t.hmyperson AS thmy,
+  t.scode     AS tcode,
+  t.slastname AS tname,
+  CASE
+    WHEN t.istatus = 6 THEN
+      (
+        SELECT
+            (SUM(tr.stotalamount) + SUM(tr.svatamount)) * (@Months + 1)
+          - ((MAX(tr.stotalamount) + MAX(tr.svatamount)) * @Pct)
+        FROM trans tr
+        WHERE tr.hperson = t.hmyperson
+          AND tr.hoffsetacct IN (388)
+      )
+    WHEN t.istatus = 0 THEN
+      (
+        SELECT
+            SUM(cc.dbilled) + SUM(cc.dbilled) * 0.05 
+        FROM camcharg cc
+        WHERE cc.htenant = t.hmyperson
+      )
+    ELSE NULL
+  END AS rectotal
+FROM tenant t
+WHERE 1 = 1
+#conditions#;
+
+
+
+//end select 

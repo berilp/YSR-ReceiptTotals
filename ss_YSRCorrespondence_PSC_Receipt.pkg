@@ -1,0 +1,328 @@
+//Notes
+	Copyright (c) 2025 by Yardi Systems
+	NAME
+		Correspondence: YSR Setup Download
+	DESCRIPTION
+		Platform    : SQL Server
+		Loads the Correspondence Custom Report Setup.
+		Report : ...PSC Receipt Totals Report (PSC_Receipt) 
+	PACKAGE CREATED ON
+		Date & Time : 9/17/2025 3:04:01 PM
+	VERSION
+		CorrespondencePIv07.13
+	REPORT NOTES
+		For creating hooks for the report, follow below naming of Stored Procedure.
+		YSR_Generate_Before_PSC_Receipt
+		YSR_Generate_After_PSC_Receipt
+		
+//End Notes
+//SQL
+/* Delete YSR Report Setup but retain hmy */ 
+EXEC YSR_DeleteReportSetup 'PSC_Receipt', 1 
+
+/* Insert or Update YSR Report Setup */ 
+UPDATE CustomCorrespMerging 
+SET sCode='PSC_Receipt',sName='...PSC Receipt Totals Report',sScriptFileName='',sSELECT='select distinct
+  t.hmyperson thmy,
+    t.scode tcode,
+    t.slastname tname
+from tenant t
+where 1=1 #condition01#',sKeyCols='thmy',bInactive=0,bNewScreenOutput =0,bTabbedOutput =0,bTitleUsingFreezePanes =0,iObjectType=0,
+     sHRecord='',
+     hAttachment=(SELECT hmy FROM AttachmentType WHERE UPPER(sDesc) =UPPER('') AND iObjectType =0),
+     hEmailTemplate=(SELECT hmy FROM Email_Template WHERE UPPER(sName) =UPPER('') AND iType =0),
+     hEmailToRole=(SELECT hmy FROM Role WHERE UPPER(sDesc) =UPPER('') AND iObjectType =0),
+     bIncludeAllContacts=0,
+     bMergeReportsWithNoEmailId=0,
+     bAttachReportChecked=0,
+     bEmailReportChecked=0,
+     bShowOnPortalChecked=0,
+     sMergedFileEmailTo='' ,
+     sEmailType='' ,
+     sNotes='' ,
+     sReportOutputPath='' ,
+     bSchedulerRpt='0' ,
+     bLongRunRpt='0' ,     iDgSignObjectType =0,
+     sDgSignHRecord ='' ,
+
+     bHideFromGenerateDropDown =0 ,
+     sQRColumns='', 
+     iReportType =0 ,
+     iWizardStep =0 ,
+     bWizardCompleted =0 ,
+     bAlwaysPreview =0 ,
+     sHelpTopic='', 
+     sAttachDescCol='' 
+WHERE UPPER(sCode)=UPPER('PSC_Receipt')
+;
+INSERT INTO CustomCorrespMerging(sCode,sName,sScriptFileName,sSELECT,sKeyCols,bInactive,bNewScreenOutput,bTabbedOutput,bTitleUsingFreezePanes,iObjectType,sHRecord,hAttachment,hEmailTemplate,hEmailToRole,sMergedFileEmailTo,sEmailType,sNotes,bIncludeAllContacts,bMergeReportsWithNoEmailId,bAttachReportChecked,bEmailReportChecked,bShowOnPortalChecked,sReportOutputPath,bSchedulerRpt,bLongRunRpt,iDgSignObjectType,sDgSignHRecord,bHideFromGenerateDropDown,sQRColumns,iReportType,iWizardStep,bWizardCompleted,bAlwaysPreview,sHelpTopic,sAttachDescCol)
+SELECT 'PSC_Receipt','...PSC Receipt Totals Report','','select distinct
+  t.hmyperson thmy,
+    t.scode tcode,
+    t.slastname tname
+from tenant t
+where 1=1 #condition01#','thmy',0,0,0,0,0,''
+      ,(SELECT hmy FROM AttachmentType WHERE UPPER(sDesc) =UPPER('') AND iObjectType =0)
+      ,(SELECT hmy FROM Email_Template WHERE UPPER(sName) =UPPER('') AND iType =0)
+      ,(SELECT hmy FROM Role WHERE UPPER(sDesc) =UPPER('') AND iObjectType =0)
+      ,''
+      ,''
+      ,''
+      ,0
+      ,0
+      ,0
+      ,0
+      ,0
+      ,''
+      ,'0'
+      ,'0'
+      ,0,''
+      ,0
+      ,''
+      ,0
+      ,0
+      ,0
+      ,0
+      ,''
+      ,''
+WHERE NOT EXISTS(SELECT 1 FROM CustomCorrespMerging WHERE UPPER(sCode)=UPPER('PSC_Receipt'))
+;
+/* Insert or UPDATE Digital Signature for PSC_Receipt */ 
+/* Insert or UPDATE Additional Attachment & Email for PSC_Receipt */ 
+/* Insert or UPDATE Filters Setup for PSC_Receipt */ 
+UPDATE CustomCorrespFilters 
+SET hCustomCorrespMerging =(SELECT hmy FROM CustomCorrespMerging WHERE UPPER(Scode) = UPPER('PSC_Receipt')),iMaxWidth=0,bInactive=0,bShowInTitle=0,sFieldName='thmy',
+   sLabel='Tenant',sSequence='01',sType='Lookup List',sMandatory='True',sListValues='',sIsQuery='False',sLookupName='ysiTenantLookup',sPopulatedInURL='Allow Edit',
+   sMultiple='False',sParent='',sCodeToID='',sRowNumber='01',sColumnView='1'
+WHERE hMy=(SELECT ISNULL(Max(crf1.hMy),0) 
+             FROM CustomCorrespFilters crf1 
+             INNER JOIN CustomCorrespMerging crm1 ON crf1.hCustomCorrespMerging=crm1.HMY  
+             WHERE crf1.hCustomCorrespMerging=(SELECT Hmy FROM CustomCorrespMerging WHERE UPPER(Scode)=UPPER('PSC_Receipt'))
+             AND UPPER(crf1.sFieldName)=UPPER('thmy') )
+;
+INSERT INTO CustomCorrespFilters(hCustomCorrespMerging,iMaxWidth,bInactive,bShowInTitle,sFieldName,sLabel,sSequence,sType,sMandatory,sListValues,sIsQuery,sLookupName,sPopulatedInURL, sMultiple,sParent,sCodeToID,sRowNumber,sColumnView)
+SELECT (SELECT Hmy FROM CustomCorrespMerging WHERE UPPER(Scode)=UPPER('PSC_Receipt')),0,0,0,'thmy','Tenant','01','Lookup List','True','','False','ysiTenantLookup','Allow Edit','False','','','01','1'
+WHERE NOT EXISTS( 
+                 SELECT 1 
+                 FROM CustomCorrespFilters 
+                 WHERE UPPER(sFieldName)=UPPER('thmy')
+                 AND hCustomCorrespMerging=(SELECT Hmy FROM CustomCorrespMerging WHERE UPPER(Scode)=UPPER('PSC_Receipt')))
+;
+UPDATE CustomCorrespFilters 
+SET hCustomCorrespMerging =(SELECT hmy FROM CustomCorrespMerging WHERE UPPER(Scode) = UPPER('PSC_Receipt')),iMaxWidth=0,bInactive=0,bShowInTitle=0,sFieldName='@Months',
+   sLabel='Prepay Months',sSequence='02',sType='Integer',sMandatory='False',sListValues='',sIsQuery='False',sLookupName='',sPopulatedInURL='Allow Edit',
+   sMultiple='False',sParent='',sCodeToID='',sRowNumber='02',sColumnView='1'
+WHERE hMy=(SELECT ISNULL(Max(crf1.hMy),0) 
+             FROM CustomCorrespFilters crf1 
+             INNER JOIN CustomCorrespMerging crm1 ON crf1.hCustomCorrespMerging=crm1.HMY  
+             WHERE crf1.hCustomCorrespMerging=(SELECT Hmy FROM CustomCorrespMerging WHERE UPPER(Scode)=UPPER('PSC_Receipt'))
+             AND UPPER(crf1.sFieldName)=UPPER('@Months') )
+;
+INSERT INTO CustomCorrespFilters(hCustomCorrespMerging,iMaxWidth,bInactive,bShowInTitle,sFieldName,sLabel,sSequence,sType,sMandatory,sListValues,sIsQuery,sLookupName,sPopulatedInURL, sMultiple,sParent,sCodeToID,sRowNumber,sColumnView)
+SELECT (SELECT Hmy FROM CustomCorrespMerging WHERE UPPER(Scode)=UPPER('PSC_Receipt')),0,0,0,'@Months','Prepay Months','02','Integer','False','','False','','Allow Edit','False','','','02','1'
+WHERE NOT EXISTS( 
+                 SELECT 1 
+                 FROM CustomCorrespFilters 
+                 WHERE UPPER(sFieldName)=UPPER('@Months')
+                 AND hCustomCorrespMerging=(SELECT Hmy FROM CustomCorrespMerging WHERE UPPER(Scode)=UPPER('PSC_Receipt')))
+;
+UPDATE CustomCorrespFilters 
+SET hCustomCorrespMerging =(SELECT hmy FROM CustomCorrespMerging WHERE UPPER(Scode) = UPPER('PSC_Receipt')),iMaxWidth=0,bInactive=0,bShowInTitle=0,sFieldName='@Pct',
+   sLabel='Discount (Decimal)',sSequence='03',sType='Decimal',sMandatory='False',sListValues='',sIsQuery='False',sLookupName='',sPopulatedInURL='Allow Edit',
+   sMultiple='False',sParent='',sCodeToID='',sRowNumber='03',sColumnView='1'
+WHERE hMy=(SELECT ISNULL(Max(crf1.hMy),0) 
+             FROM CustomCorrespFilters crf1 
+             INNER JOIN CustomCorrespMerging crm1 ON crf1.hCustomCorrespMerging=crm1.HMY  
+             WHERE crf1.hCustomCorrespMerging=(SELECT Hmy FROM CustomCorrespMerging WHERE UPPER(Scode)=UPPER('PSC_Receipt'))
+             AND UPPER(crf1.sFieldName)=UPPER('@Pct') )
+;
+INSERT INTO CustomCorrespFilters(hCustomCorrespMerging,iMaxWidth,bInactive,bShowInTitle,sFieldName,sLabel,sSequence,sType,sMandatory,sListValues,sIsQuery,sLookupName,sPopulatedInURL, sMultiple,sParent,sCodeToID,sRowNumber,sColumnView)
+SELECT (SELECT Hmy FROM CustomCorrespMerging WHERE UPPER(Scode)=UPPER('PSC_Receipt')),0,0,0,'@Pct','Discount (Decimal)','03','Decimal','False','','False','','Allow Edit','False','','','03','1'
+WHERE NOT EXISTS( 
+                 SELECT 1 
+                 FROM CustomCorrespFilters 
+                 WHERE UPPER(sFieldName)=UPPER('@Pct')
+                 AND hCustomCorrespMerging=(SELECT Hmy FROM CustomCorrespMerging WHERE UPPER(Scode)=UPPER('PSC_Receipt')))
+;
+/* Insert or UPDATE Filter Mappings for PSC_Receipt */ 
+/* Insert or UPDATE Top-Level Column Setup for PSC_Receipt */ 
+/* Insert or UPDATE Report Setup for rpt */ 
+UPDATE CustomCorrespSetup 
+SET sCode='rpt',sName='',hCustomCorrespMerging =(SELECT hmy FROM CustomCorrespMerging WHERE UPPER(Scode) =UPPER('PSC_Receipt')),
+    hCustomCorrespStANDardList=(SELECT hmy FROM CustomCorrespStANDardList WHERE UPPER(sName) =UPPER('')),sMainTemplate='rx_PSC_ReceiptTotals.xlsx',
+    sContTemplate='',sLastTemplate='',sScriptFileName='rs_PSC_ReceiptTotals.txt',bUseScriptFile=0,sKeyCols='thmy',iMergeOrder=10,bInactive=0,bSharepointFile='0',sAttachSelect=''
+WHERE hMy=(SELECT ISNULL(Max(crst1.hMy),0) 
+          FROM CustomCorrespMerging crm1 
+          INNER JOIN CustomCorrespSetup crst1 ON crst1.hCustomCorrespMerging=crm1.HMY  
+          LEFT OUTER JOIN CustomCorrespStANDardList crsl1 ON crsl1.HMY=crst1.hCustomCorrespStANDardList 
+          WHERE UPPER(crm1.Scode)=UPPER('PSC_Receipt')
+          AND UPPER(crst1.Scode)=UPPER('rpt') )
+;
+INSERT INTO CustomCorrespSetup(sCode,sName,hCustomCorrespMerging,hCustomCorrespStANDardList,sMainTemplate,sContTemplate,sLastTemplate,sScriptFileName,bUseScriptFile,sKeyCols,iMergeOrder,bInactive,bSharepointFile,sAttachSelect)
+SELECT 'rpt','',(SELECT Hmy FROM CustomCorrespMerging WHERE UPPER(Scode)= UPPER('PSC_Receipt')),
+     (SELECT hmy FROM CustomCorrespStANDardList WHERE UPPER(sName) =UPPER('')),'rx_PSC_ReceiptTotals.xlsx',NULL,NULL,'rs_PSC_ReceiptTotals.txt',0,'thmy',10,0,0,''
+WHERE NOT EXISTS(SELECT 1 
+                 FROM CustomCorrespSetup 
+                 WHERE UPPER(sCode)=UPPER('rpt')
+                 AND hCustomCorrespMerging=(SELECT Hmy FROM CustomCorrespMerging WHERE UPPER(Scode)=UPPER('PSC_Receipt')))
+;
+
+/* Delete existing Section Relations for rpt */ 
+ DELETE from CustomCorrespSectionRelations where hCustomCorrespSetup = ( 
+ SELECT hmy FROM CustomCorrespSetup WHERE UPPER(Scode) = UPPER('rpt') AND hCustomCorrespMerging=(SELECT Hmy FROM CustomCorrespMerging WHERE UPPER(Scode)=UPPER('PSC_Receipt'))) 
+
+/* Insert or UPDATE Report Sections for rpt */ 
+UPDATE CustomCorrespSections 
+SET hCustomCorrespSetup =(SELECT hmy FROM CustomCorrespSetup WHERE UPPER(Scode) = UPPER('rpt') AND hCustomCorrespMerging=(SELECT Hmy FROM CustomCorrespMerging WHERE UPPER(Scode)=UPPER('PSC_Receipt'))),bMultiRow=1,bPrimary=1,
+    hCustomCorrespStANDardList=(SELECT hmy FROM CustomCorrespStANDardList WHERE UPPER(sName) =UPPER('')),bInactive=0,sCode='display',sName='Main',sDataSource='display',sKeyCols='thmy',sGroupingCols='',sSummaryCols='',sOrderbyCols='',sSubTotalCols=''
+WHERE hMy=(SELECT ISNULL(Max(crsc1.hMy),0) 
+ FROM CustomCorrespSetup crst1 
+ INNER JOIN CustomCorrespSections crsc1 ON crsc1.hCustomCorrespSetup=crst1.HMY 
+ WHERE UPPER(crst1.Scode)=UPPER('rpt')
+ AND UPPER(crsc1.Scode)=UPPER('display') 
+ AND crst1.hCustomCorrespMerging=(SELECT Hmy FROM CustomCorrespMerging WHERE UPPER(Scode)=UPPER('PSC_Receipt'))) 
+;
+INSERT INTO CustomCorrespSections(hCustomCorrespSetup,bMultiRow,bPrimary,bInactive,sCode,sName,sDataSource,sKeyCols,sGroupingCols,sSummaryCols,sSubTotalCols,hCustomCorrespStANDardList,sOrderbyCols)
+SELECT (SELECT hmy FROM CustomCorrespSetup WHERE UPPER(Scode) = UPPER('rpt') AND hCustomCorrespMerging=(SELECT Hmy FROM CustomCorrespMerging WHERE UPPER(Scode)=UPPER('PSC_Receipt'))),1,1,0,'display','Main','display','thmy','','','',
+     (SELECT hmy FROM CustomCorrespStANDardList WHERE UPPER(sName) =UPPER('')),''
+WHERE NOT EXISTS( 
+         SELECT 1 
+         FROM CustomCorrespSections
+         WHERE UPPER(Scode)=UPPER('display')
+         AND hCustomCorrespSetup = (SELECT hmy FROM CustomCorrespSetup WHERE UPPER(Scode)=UPPER('rpt')
+         AND hCustomCorrespMerging=(SELECT Hmy FROM CustomCorrespMerging WHERE UPPER(Scode)=UPPER('PSC_Receipt'))))
+;
+/* Insert or UPDATE Filter Mappings for rpt */ 
+UPDATE CustomCorrespFilterMapping 
+SET hCustomCorrespMerging =(SELECT hmy FROM CustomCorrespMerging WHERE UPPER(Scode)=UPPER('PSC_Receipt')),
+    hCustomCorrespSetup =(SELECT hmy FROM CustomCorrespSetup WHERE UPPER(Scode)=UPPER('rpt') AND hCustomCorrespMerging = (SELECT hmy FROM CustomCorrespMerging WHERE UPPER(Scode) = UPPER('PSC_Receipt'))),
+    hCustomCorrespFilters=(SELECT hmy FROM CustomCorrespFilters WHERE UPPER(sFieldName)=UPPER('thmy') AND hCustomCorrespMerging =(SELECT hmy FROM CustomCorrespMerging WHERE UPPER(Scode) = UPPER('PSC_Receipt'))),
+    sFilterName='t.hmyperson in (#thmy#)',
+    hCustomCorrespSections=0,
+    sConstantFilterValue ='',
+    sFilterpart =''
+WHERE hMy=(SELECT ISNULL(Max(crfm.hMy),0) 
+          FROM CustomCorrespMerging crm 
+          INNER JOIN CustomCorrespFilterMapping crfm On crfm.hCustomCorrespMerging=crm.hMy 
+          INNER JOIN CustomCorrespSetup crs On crs.hMy=crfm.hCustomCorrespSetup 
+          LEFT Outer JOIN CustomCorrespFilters crf On crf.hMY=crfm.hCustomCorrespFilters 
+          LEFT Outer JOIN CustomCorrespSections crfs on crfs.hmy = crfm.hCustomCorrespSections 
+          WHERE 1=1 
+          AND UPPER(crm.sCode)=UPPER('PSC_Receipt')
+	         AND UPPER(crs.sCode)=UPPER('rpt')
+          AND ISNULL(crfm.hCustomCorrespSections,0)=0 
+          AND UPPER(crf.sFieldName)=UPPER('thmy')
+          AND ISNULL(crfm.hCustomCorrespFilters,0)<> 0 
+)
+;
+INSERT INTO CustomCorrespFilterMapping(hCustomCorrespSetup,hCustomCorrespMerging,hCustomCorrespFilters,sFilterName,hCustomCorrespSections,sConstantFilterValue,sFilterpart)
+SELECT 
+         (SELECT hmy FROM CustomCorrespSetup WHERE UPPER(Scode)=UPPER('rpt') AND hCustomCorrespMerging = (SELECT hmy FROM CustomCorrespMerging WHERE UPPER(Scode) = UPPER('PSC_Receipt'))),
+         (SELECT hmy FROM CustomCorrespMerging WHERE UPPER(Scode)=UPPER('PSC_Receipt')),
+         (SELECT hmy FROM CustomCorrespFilters WHERE UPPER(sFieldName)=UPPER('thmy') AND CustomCorrespFilters.hCustomCorrespMerging=(SELECT hmy	FROM CustomCorrespMerging WHERE UPPER(Scode) = UPPER('PSC_Receipt'))),'t.hmyperson in (#thmy#)',
+         (SELECT hmy FROM CustomCorrespSections WHERE UPPER(sCode)=UPPER('') AND hCustomCorrespSetup =(SELECT hmy FROM CustomCorrespSetup WHERE UPPER(Scode)=UPPER('rpt') AND hCustomCorrespMerging = (SELECT hmy FROM CustomCorrespMerging WHERE UPPER(Scode) = UPPER('PSC_Receipt')))),
+         ''
+        , '' 
+WHERE NOT EXISTS( SELECT 1 
+         FROM CustomCorrespMerging crm 
+         INNER JOIN CustomCorrespFilterMapping crfm On crfm.hCustomCorrespMerging=crm.hMy 
+         INNER JOIN CustomCorrespSetup crs On crs.hMy=crfm.hCustomCorrespSetup 
+         LEFT Outer JOIN CustomCorrespFilters crf On crf.hMy = crfm.hCustomCorrespFilters 
+         LEFT Outer JOIN CustomCorrespSections crsc On crsc.hMy = crfm.hCustomCorrespSections 
+         WHERE UPPER(crm.sCode)=UPPER('PSC_Receipt')
+	       AND UPPER(crs.sCode)=UPPER('rpt')
+	       AND ISNULL(crfm.hCustomCorrespSections,0)=0 
+          AND UPPER(crf.sFieldName)=UPPER('thmy')
+	       AND ISNULL(crfm.hCustomCorrespFilters,0)<> 0 
+)
+;
+UPDATE CustomCorrespFilterMapping 
+SET hCustomCorrespMerging =(SELECT hmy FROM CustomCorrespMerging WHERE UPPER(Scode)=UPPER('PSC_Receipt')),
+    hCustomCorrespSetup =(SELECT hmy FROM CustomCorrespSetup WHERE UPPER(Scode)=UPPER('rpt') AND hCustomCorrespMerging = (SELECT hmy FROM CustomCorrespMerging WHERE UPPER(Scode) = UPPER('PSC_Receipt'))),
+    hCustomCorrespFilters=(SELECT hmy FROM CustomCorrespFilters WHERE UPPER(sFieldName)=UPPER('@Months') AND hCustomCorrespMerging =(SELECT hmy FROM CustomCorrespMerging WHERE UPPER(Scode) = UPPER('PSC_Receipt'))),
+    sFilterName='#Months#',
+    hCustomCorrespSections=0,
+    sConstantFilterValue ='',
+    sFilterpart =''
+WHERE hMy=(SELECT ISNULL(Max(crfm.hMy),0) 
+          FROM CustomCorrespMerging crm 
+          INNER JOIN CustomCorrespFilterMapping crfm On crfm.hCustomCorrespMerging=crm.hMy 
+          INNER JOIN CustomCorrespSetup crs On crs.hMy=crfm.hCustomCorrespSetup 
+          LEFT Outer JOIN CustomCorrespFilters crf On crf.hMY=crfm.hCustomCorrespFilters 
+          LEFT Outer JOIN CustomCorrespSections crfs on crfs.hmy = crfm.hCustomCorrespSections 
+          WHERE 1=1 
+          AND UPPER(crm.sCode)=UPPER('PSC_Receipt')
+	         AND UPPER(crs.sCode)=UPPER('rpt')
+          AND ISNULL(crfm.hCustomCorrespSections,0)=0 
+          AND UPPER(crf.sFieldName)=UPPER('@Months')
+          AND ISNULL(crfm.hCustomCorrespFilters,0)<> 0 
+)
+;
+INSERT INTO CustomCorrespFilterMapping(hCustomCorrespSetup,hCustomCorrespMerging,hCustomCorrespFilters,sFilterName,hCustomCorrespSections,sConstantFilterValue,sFilterpart)
+SELECT 
+         (SELECT hmy FROM CustomCorrespSetup WHERE UPPER(Scode)=UPPER('rpt') AND hCustomCorrespMerging = (SELECT hmy FROM CustomCorrespMerging WHERE UPPER(Scode) = UPPER('PSC_Receipt'))),
+         (SELECT hmy FROM CustomCorrespMerging WHERE UPPER(Scode)=UPPER('PSC_Receipt')),
+         (SELECT hmy FROM CustomCorrespFilters WHERE UPPER(sFieldName)=UPPER('@Months') AND CustomCorrespFilters.hCustomCorrespMerging=(SELECT hmy	FROM CustomCorrespMerging WHERE UPPER(Scode) = UPPER('PSC_Receipt'))),'#Months#',
+         (SELECT hmy FROM CustomCorrespSections WHERE UPPER(sCode)=UPPER('') AND hCustomCorrespSetup =(SELECT hmy FROM CustomCorrespSetup WHERE UPPER(Scode)=UPPER('rpt') AND hCustomCorrespMerging = (SELECT hmy FROM CustomCorrespMerging WHERE UPPER(Scode) = UPPER('PSC_Receipt')))),
+         ''
+        , '' 
+WHERE NOT EXISTS( SELECT 1 
+         FROM CustomCorrespMerging crm 
+         INNER JOIN CustomCorrespFilterMapping crfm On crfm.hCustomCorrespMerging=crm.hMy 
+         INNER JOIN CustomCorrespSetup crs On crs.hMy=crfm.hCustomCorrespSetup 
+         LEFT Outer JOIN CustomCorrespFilters crf On crf.hMy = crfm.hCustomCorrespFilters 
+         LEFT Outer JOIN CustomCorrespSections crsc On crsc.hMy = crfm.hCustomCorrespSections 
+         WHERE UPPER(crm.sCode)=UPPER('PSC_Receipt')
+	       AND UPPER(crs.sCode)=UPPER('rpt')
+	       AND ISNULL(crfm.hCustomCorrespSections,0)=0 
+          AND UPPER(crf.sFieldName)=UPPER('@Months')
+	       AND ISNULL(crfm.hCustomCorrespFilters,0)<> 0 
+)
+;
+UPDATE CustomCorrespFilterMapping 
+SET hCustomCorrespMerging =(SELECT hmy FROM CustomCorrespMerging WHERE UPPER(Scode)=UPPER('PSC_Receipt')),
+    hCustomCorrespSetup =(SELECT hmy FROM CustomCorrespSetup WHERE UPPER(Scode)=UPPER('rpt') AND hCustomCorrespMerging = (SELECT hmy FROM CustomCorrespMerging WHERE UPPER(Scode) = UPPER('PSC_Receipt'))),
+    hCustomCorrespFilters=(SELECT hmy FROM CustomCorrespFilters WHERE UPPER(sFieldName)=UPPER('@Pct') AND hCustomCorrespMerging =(SELECT hmy FROM CustomCorrespMerging WHERE UPPER(Scode) = UPPER('PSC_Receipt'))),
+    sFilterName='#Pct#',
+    hCustomCorrespSections=0,
+    sConstantFilterValue ='',
+    sFilterpart =''
+WHERE hMy=(SELECT ISNULL(Max(crfm.hMy),0) 
+          FROM CustomCorrespMerging crm 
+          INNER JOIN CustomCorrespFilterMapping crfm On crfm.hCustomCorrespMerging=crm.hMy 
+          INNER JOIN CustomCorrespSetup crs On crs.hMy=crfm.hCustomCorrespSetup 
+          LEFT Outer JOIN CustomCorrespFilters crf On crf.hMY=crfm.hCustomCorrespFilters 
+          LEFT Outer JOIN CustomCorrespSections crfs on crfs.hmy = crfm.hCustomCorrespSections 
+          WHERE 1=1 
+          AND UPPER(crm.sCode)=UPPER('PSC_Receipt')
+	         AND UPPER(crs.sCode)=UPPER('rpt')
+          AND ISNULL(crfm.hCustomCorrespSections,0)=0 
+          AND UPPER(crf.sFieldName)=UPPER('@Pct')
+          AND ISNULL(crfm.hCustomCorrespFilters,0)<> 0 
+)
+;
+INSERT INTO CustomCorrespFilterMapping(hCustomCorrespSetup,hCustomCorrespMerging,hCustomCorrespFilters,sFilterName,hCustomCorrespSections,sConstantFilterValue,sFilterpart)
+SELECT 
+         (SELECT hmy FROM CustomCorrespSetup WHERE UPPER(Scode)=UPPER('rpt') AND hCustomCorrespMerging = (SELECT hmy FROM CustomCorrespMerging WHERE UPPER(Scode) = UPPER('PSC_Receipt'))),
+         (SELECT hmy FROM CustomCorrespMerging WHERE UPPER(Scode)=UPPER('PSC_Receipt')),
+         (SELECT hmy FROM CustomCorrespFilters WHERE UPPER(sFieldName)=UPPER('@Pct') AND CustomCorrespFilters.hCustomCorrespMerging=(SELECT hmy	FROM CustomCorrespMerging WHERE UPPER(Scode) = UPPER('PSC_Receipt'))),'#Pct#',
+         (SELECT hmy FROM CustomCorrespSections WHERE UPPER(sCode)=UPPER('') AND hCustomCorrespSetup =(SELECT hmy FROM CustomCorrespSetup WHERE UPPER(Scode)=UPPER('rpt') AND hCustomCorrespMerging = (SELECT hmy FROM CustomCorrespMerging WHERE UPPER(Scode) = UPPER('PSC_Receipt')))),
+         ''
+        , '' 
+WHERE NOT EXISTS( SELECT 1 
+         FROM CustomCorrespMerging crm 
+         INNER JOIN CustomCorrespFilterMapping crfm On crfm.hCustomCorrespMerging=crm.hMy 
+         INNER JOIN CustomCorrespSetup crs On crs.hMy=crfm.hCustomCorrespSetup 
+         LEFT Outer JOIN CustomCorrespFilters crf On crf.hMy = crfm.hCustomCorrespFilters 
+         LEFT Outer JOIN CustomCorrespSections crsc On crsc.hMy = crfm.hCustomCorrespSections 
+         WHERE UPPER(crm.sCode)=UPPER('PSC_Receipt')
+	       AND UPPER(crs.sCode)=UPPER('rpt')
+	       AND ISNULL(crfm.hCustomCorrespSections,0)=0 
+          AND UPPER(crf.sFieldName)=UPPER('@Pct')
+	       AND ISNULL(crfm.hCustomCorrespFilters,0)<> 0 
+)
+;
+ /* Delete existing sharepoint setup for PSC_Receipt */
+ DELETE FROM ParamOpt2 WHERE sType = 'SPPUBLISHING_PSC_Receipt_SOURCE' 
+;
+//End SQL
